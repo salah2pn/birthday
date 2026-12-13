@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>هدية حاتم المتجمدة ❄️</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            arctic: {
+              950: '#020813',
+              900: '#051124',
+              800: '#0a1f3d',
+              cyan: '#38bdf8',
+              ice: '#bae6fd',
+              gold: '#fbbf24'
+            }
+          },
+          animation: {
+            'float-slow': 'float 5.5s ease-in-out infinite',
+            'pulse-deep': 'pulseDeep 3.5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-9px)' },
+            },
+            pulseDeep: {
+              '0%, 100%': { opacity: '0.45', transform: 'scale(0.97)' },
+              '50%': { opacity: '0.9', transform: 'scale(1.03)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #020813;
+      background-image: radial-gradient(circle at 50% 0%, #0d2b52 0%, #051124 55%, #020813 100%);
+      color: #f0f9ff;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* Instant Solid Ice Curtain Before Any JS Runs */
+    #bootIceCurtain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background:
+        radial-gradient(circle at 50% 35%, #164e63 0%, #082f49 48%, #020813 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #bootIceCurtain.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 25%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 85%, rgba(2, 132, 199, 0.18) 0%, transparent 60%);
+    }
+
+    .frost-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: inset 0 0 95px rgba(186, 230, 253, 0.22), inset 0 0 28px rgba(255, 255, 255, 0.14);
+      transition: opacity 1s ease;
+    }
+
+    .ice-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(186, 230, 253, 0.03) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.7),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .ice-title-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #38bdf8 80%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(56, 189, 248, 0.35));
+    }
+
+    /* 100% Opaque Solid Polar Ice Block (Zero Transparency to Anything Behind) */
+    .ice-chamber {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #041326;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(186, 230, 253, 0.32),
+        inset 0 0 40px rgba(186, 230, 253, 0.25);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ice-chamber:active {
+      transform: scale(0.985);
+    }
+
+    .solid-polar-block {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.55) 0%, rgba(125, 211, 252, 0.32) 32%, rgba(7, 89, 133, 0.88) 72%, #04192e 100%),
+        repeating-linear-gradient(118deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 2px, transparent 2px, transparent 15px),
+        repeating-linear-gradient(28deg, rgba(186,230,253,0.12) 0px, rgba(186,230,253,0.12) 1px, transparent 1px, transparent 21px),
+        linear-gradient(165deg, #1e4e79 0%, #0b2948 50%, #041224 100%);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .ice-glint {
+      position: absolute;
+      inset: -50%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.32) 48%,
+        rgba(255, 255, 255, 0.6) 50%,
+        rgba(255, 255, 255, 0.18) 52%,
+        transparent 65%
+      );
+      animation: glintSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glintSweep {
+      0%, 100% { transform: translateX(45%) translateY(15%); }
+      50% { transform: translateX(-45%) translateY(-15%); }
+    }
+
+    /* Cryptic Depth Core Inside the Ice (No Sports or Shirt Hints) */
+    .mystery-core-orb {
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, rgba(14, 116, 144, 0.12) 60%, transparent 75%);
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.35), inset 0 0 25px rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(186, 230, 253, 0.15);
+      height: 10px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #38bdf8);
+      border: 2px solid #020813;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-between min-h-screen px-4 py-6 sm:py-8">
+
+  <!-- INSTANT BOOT ICE CURTAIN (Prevents any flash before JS/Cloud state resolves) -->
+  <div id="bootIceCurtain">
+    <div class="w-20 h-20 rounded-3xl bg-white/10 border border-sky-200/30 flex items-center justify-center text-4xl shadow-2xl mb-4 animate-pulse">
+      🧊
+    </div>
+    <p class="text-sky-100 font-black text-lg tracking-wide">جاري فحص طبقة الصقيع...</p>
+    <p class="text-sky-300/70 text-xs mt-1 font-tajawal">لا يمكن كشف ما بداخل الجليد قبل أوانه ❄️</p>
+  </div>
+
+  <!-- Ambient Aurora & Snow Canvas -->
+  <div class="aurora-bg"></div>
+  <div id="frostVignette" class="frost-vignette"></div>
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+  <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+  <!-- Top Header -->
+  <header class="relative z-20 w-full max-w-md flex items-center justify-between mb-4">
+    <button id="soundToggleBtn" aria-label="تفعيل أو كتم الصوت"
+      class="ice-glass flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold text-sky-100 hover:bg-white/15 transition active:scale-95">
+      <span id="soundIcon" class="text-base">🔊</span>
+      <span id="soundLabel">الصوت مفعّل</span>
+    </button>
+
+    <div id="statusBadge"
+      class="ice-glass flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold text-sky-200">
+      <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+      <span id="statusText">حالة التجمد: صقيع قطبي</span>
+    </div>
+  </header>
+
+  <!-- Main Experience Container -->
+  <main class="relative z-20 w-full max-w-md flex flex-col items-center text-center my-auto">
+
+    <!-- Hero Title (5 taps opens Secret Admin PIN Modal) -->
+    <div id="secretTriggerArea" class="mb-5 cursor-pointer select-none">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/10 border border-sky-300/20 text-sky-200 text-xs font-semibold mb-2.5">
+        <span>❄️</span>
+        <span>مفاجأة عيد ميلاد حاتم</span>
+        <span>❄️</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight ice-title-gradient leading-tight">
+        هديتك محبوسة بالجليد!
+      </h1>
+      <p id="subtitleText" class="text-sky-200/80 text-sm sm:text-base mt-1.5 font-tajawal leading-relaxed">
+        لا يوجد عدّاد وقت هنا.. فقط جليد سميك يذوب ببطء كلما اقتربت اللحظة الحاسمة!
+      </p>
+    </div>
+
+    <!-- Interactive Frozen Gift Chamber -->
+    <div id="iceChamber" class="ice-chamber w-full aspect-[4/4.3] max-w-[370px] flex items-center justify-center mb-5">
+
+      <!-- DYNAMIC REVEAL MOUNT POINT (COMPLETELY EMPTY IN DOM UNTIL meltPercent >= 100) -->
+      <div id="dynamicRevealContainer" class="relative w-full h-full flex flex-col items-center justify-center p-5"></div>
+
+      <!-- 100% OPAQUE SOLID POLAR ICE BLOCK (Rendered immediately in HTML) -->
+      <div id="iceOverlay" class="solid-polar-block flex flex-col items-center justify-between p-6">
+        <div class="ice-glint"></div>
+
+        <!-- Top Subtle Frost Seal -->
+        <div class="relative z-10 px-3 py-1 rounded-full bg-slate-950/45 border border-sky-200/20 text-[11px] font-bold text-sky-200/90">
+          محتوى مشفّر تحت الجليد 🔒
+        </div>
+
+        <!-- Deep Internal Crystalline Mystery Core (Zero Hints About the Gift) -->
+        <div id="mysteryCoreWrapper" class="relative z-10 flex flex-col items-center justify-center my-auto">
+          <div class="mystery-core-orb flex items-center justify-center animate-pulse-deep relative">
+            <span id="mysterySymbol" class="text-5xl font-black text-white/90 drop-shadow-[0_0_18px_rgba(125,211,252,0.95)] select-none">
+              ؟
+            </span>
+          </div>
+        </div>
+
+        <!-- Dynamic SVG Internal Ice Cracks (Progressively appear as melt rises, still 100% opaque) -->
+        <svg id="cracksSvg" viewBox="0 0 300 300" class="absolute inset-0 w-full h-full pointer-events-none">
+          <!-- Stage 1 Cracks (> 15%) -->
+          <g id="crackStage1" class="opacity-0 transition-opacity duration-700" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <path d="M35,28 L72,66 L58,104 L94,126"/>
+            <path d="M72,66 L114,58"/>
+            <path d="M265,255 L222,216 L236,180 L196,158"/>
+          </g>
+          <!-- Stage 2 Cracks (> 45%) -->
+          <g id="crackStage2" class="opacity-0 transition-opacity duration-700" stroke="rgba(186,230,253,0.85)" stroke-width="2.1" fill="none" stroke-linecap="round">
+            <path d="M258,36 L204,84 L218,126 L168,150 L144,192"/>
+            <path d="M204,84 L164,76 L144,98"/>
+            <path d="M32,248 L88,204 L126,218 L156,184"/>
+          </g>
+          <!-- Stage 3 Deep Fractures (> 75%) -->
+          <g id="crackStage3" class="opacity-0 transition-opacity duration-700" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round">
+            <path d="M150,12 L144,74 L114,116 L148,155 L110,206 L136,282"/>
+            <path d="M22,145 L88,140 L148,155 L216,142 L282,166"/>
+            <path d="M94,126 L148,155 L196,158"/>
+          </g>
+        </svg>
+
+        <!-- Bottom Interactive Tap Prompt -->
+        <div id="iceCenterPrompt" class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-950/60 backdrop-blur-md border border-sky-200/30 text-white text-xs font-bold shadow-md">
+            <span>🧊</span>
+            <span>اضغط أو امسح على الجليد</span>
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Cryptic Hint Box -->
+    <div id="hintCard" class="ice-glass w-full rounded-2xl p-4 mb-4 transition-all duration-300">
+      <div class="flex items-center justify-between text-xs text-sky-300/80 mb-1.5">
+        <span class="font-bold flex items-center gap-1.5">
+          <span>🔮</span>
+          <span>إشارة من وراء الصقيع:</span>
+        </span>
+        <span id="frostPhaseTag" class="px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-200 font-semibold">
+          طبقة صلبة جداً
+        </span>
+      </div>
+      <p id="mysteryHintText" class="text-white font-bold text-sm sm:text-base leading-relaxed min-h-[1.75rem]">
+        «شيء ينتظر اللحظة المناسبة.. لا يمكن معرفة ما بداخله قبل أن يذوب الجليد!»
+      </p>
+    </div>
+
+    <!-- Atmospheric Thermal Meter (No numbers, no countdown) -->
+    <div class="w-full px-1">
+      <div class="flex items-center justify-between text-[11px] font-bold text-sky-200/75 mb-1.5">
+        <span>❄️ تجمد كامل</span>
+        <span id="thermalMoodLabel" class="text-cyan-300">الحالة: صقيع عميق</span>
+        <span>🔥 ذوبان تام</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-slate-950/80 border border-sky-300/20 p-0.5 overflow-hidden shadow-inner">
+        <div id="thermalProgressBar"
+          class="h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-l from-amber-400 via-cyan-400 to-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.7)]"
+          style="width: 6%;">
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="relative z-20 mt-6 text-center text-[11px] text-sky-300/45 font-tajawal">
+    صُنع خصيصاً لعيد ميلاد حاتم ❄️ • كل عام وأنت بألف خير
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SECRET ADMIN PIN MODAL                                                -->
+  <!-- ===================================================================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="ice-glass w-full max-w-xs rounded-3xl p-6 text-center border border-sky-300/30">
+      <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center mx-auto mb-3 text-2xl">
+        🔐
+      </div>
+      <h3 class="text-lg font-black text-white mb-1">لوحة تحكم المنظمين</h3>
+      <p class="text-xs text-sky-200/75 mb-4">أدخل الرمز السري للتحكم بالجليد والهدية (الرمز: <span class="text-amber-300 font-bold">2026</span>)</p>
+
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        class="w-full text-center tracking-[0.5em] text-xl font-black bg-slate-950/80 border border-sky-300/30 rounded-2xl py-3 text-white focus:outline-none focus:border-cyan-400 mb-3" />
+
+      <p id="pinError" class="text-xs text-rose-400 font-bold mb-3 hidden">الرمز غير صحيح، حاول مرة أخرى!</p>
+
+      <div class="flex gap-2">
+        <button id="closePinBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 text-sky-200 text-xs font-bold hover:bg-white/15 transition">
+          إلغاء
+        </button>
+        <button id="submitPinBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-black shadow-lg hover:opacity-95 transition">
+          دخول
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SECRET ADMIN CONTROL PANEL MODAL (Protected Reveal + Photo Upload)    -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/92 backdrop-blur-lg p-3 sm:p-5 overflow-y-auto">
+    <div class="ice-glass w-full max-w-md rounded-3xl p-5 sm:p-6 border border-cyan-400/35 my-auto max-h-[92dvh] overflow-y-auto">
+
+      <!-- Admin Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎛️</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white">لوحة التحكم السرية</h2>
+            <p id="cloudSyncStatus" class="text-[11px] text-emerald-400 font-semibold">● متصل بالسحابة مباشرة</p>
+          </div>
+        </div>
+        <button id="closeAdminBtn" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- 1. Ice Melt Percentage Control (0% to 99% while frozen) -->
+      <div class="bg-slate-950/65 rounded-2xl p-4 border border-sky-300/15 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <label for="meltSlider" class="text-xs font-bold text-sky-200">نسبة تشقق الجليد (بدون كشف الهدية):</label>
+          <span id="adminMeltValue" class="text-xl font-black text-cyan-300">0%</span>
+        </div>
+
+        <input id="meltSlider" type="range" min="0" max="99" value="0" class="w-full mb-3" />
+
+        <!-- Quick Presets (0% - 90%) -->
+        <div class="grid grid-cols-5 gap-1.5 text-[11px] font-bold">
+          <button data-melt="0" class="preset-melt-btn py-2 rounded-xl bg-white/10 hover:bg-cyan-500/30 text-sky-100 transition">0%</button>
+          <button data-melt="25" class="preset-melt-btn py-2 rounded-xl bg-white/10 hover:bg-cyan-500/30 text-sky-100 transition">25%</button>
+          <button data-melt="50" class="preset-melt-btn py-2 rounded-xl bg-white/10 hover:bg-cyan-500/30 text-sky-100 transition">50%</button>
+          <button data-melt="75" class="preset-melt-btn py-2 rounded-xl bg-white/10 hover:bg-cyan-500/30 text-sky-100 transition">75%</button>
+          <button data-melt="90" class="preset-melt-btn py-2 rounded-xl bg-white/10 hover:bg-cyan-500/30 text-sky-100 transition">90%</button>
+        </div>
+      </div>
+
+      <!-- 2. Custom Cryptic Hint Sender -->
+      <div class="bg-slate-950/65 rounded-2xl p-4 border border-sky-300/15 mb-4">
+        <label for="adminCustomHint" class="block text-xs font-bold text-sky-200 mb-1.5">
+          تلميح غامض مخصص يظهر لحاتم:
+        </label>
+        <div class="flex gap-2">
+          <input id="adminCustomHint" type="text" placeholder="مثلاً: الدفء يقترب ببطء..."
+            class="flex-1 bg-slate-900 border border-sky-300/25 rounded-xl px-3 py-2 text-xs text-white placeholder-sky-200/40 focus:outline-none focus:border-cyan-400" />
+          <button id="saveHintBtn" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition">
+            تحديث
+          </button>
+        </div>
+        <button id="clearCustomHintBtn" class="mt-2 text-[11px] text-sky-300/70 hover:text-sky-200 underline">
+          العودة للتلميحات الغامضة التلقائية
+        </button>
+      </div>
+
+      <!-- 3. Hidden Final Gift Payload (Stored in Firestore Secret Doc until 100%) -->
+      <div class="bg-slate-950/65 rounded-2xl p-4 border border-amber-400/25 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-black text-amber-300">🎁 تجهيز الهدية النهائية (مخفية عن حاتم تماماً)</h3>
+        </div>
+        <p class="text-[11px] text-sky-200/70 mb-3 leading-relaxed">
+          ارفع صورة البلوزة الحقيقية عندما تصل، أو أضف رابطها. لن تُرسل أو تظهر في متصفح حاتم إلا عند ضغط زر الكشف الكامل!
+        </p>
+
+        <!-- Image Upload / URL -->
+        <div class="space-y-2.5 mb-3">
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-dashed border-sky-300/40 text-xs font-bold text-sky-100 cursor-pointer transition">
+            <span>📸 رفع صورة البلوزة من الاستوديو</span>
+            <input id="giftImageFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <input id="giftImageUrlInput" type="url" placeholder="أو الصق رابط صورة الهدية هنا (اختياري)..."
+            class="w-full bg-slate-900 border border-sky-300/20 rounded-xl px-3 py-2 text-xs text-white placeholder-sky-200/40 focus:outline-none focus:border-amber-400" />
+
+          <!-- Admin Preview of Uploaded Gift Image -->
+          <div id="adminImagePreviewBox" class="hidden relative rounded-xl overflow-hidden border border-white/15 bg-slate-900 p-2 text-center">
+            <img id="adminImagePreview" src="" alt="معاينة الهدية" class="max-h-36 mx-auto rounded-lg object-contain" />
+            <button id="removeGiftImageBtn" type="button" class="mt-1.5 text-[11px] text-rose-400 hover:underline font-bold">
+              حذف الصورة
+            </button>
+          </div>
+
+          <input id="revealTitleInput" type="text" placeholder="عنوان المفاجأة عند الذوبان..."
+            class="w-full bg-slate-900 border border-sky-300/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+
+          <input id="revealMessageInput" type="text" placeholder="رسالة التهنئة النهائية..."
+            class="w-full bg-slate-900 border border-sky-300/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <button id="saveSecretDraftBtn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sky-100 text-xs font-bold mb-2.5 transition">
+          💾 حفظ بيانات الهدية سراً بدون كشفها الآن
+        </button>
+
+        <!-- 100% Full Reveal Trigger -->
+        <button id="instantMeltBtn"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:opacity-95 active:scale-98 transition">
+          🔥 إذابة الجليد وكشف الهدية الآن (100%)
+        </button>
+
+        <!-- Re-freeze / Reset Button -->
+        <button id="refreezeBtn"
+          class="w-full mt-2 py-2 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-400/25 text-sky-300 text-[11px] font-bold transition">
+          ❄️ إعادة التجميد (إخفاء الهدية والعودة للصقيع)
+        </button>
+
+        <p id="adminSaveFeedback" class="text-center text-[11px] text-emerald-400 font-bold mt-2 hidden"></p>
+      </div>
+
+      <!-- 4. QR Code Generator for Chocolate Basket -->
+      <div class="bg-slate-950/65 rounded-2xl p-4 border border-sky-300/15 text-center">
+        <h3 class="text-xs font-black text-white mb-1">📲 كود الـ QR لسلة الشوكولاتة</h3>
+        <p class="text-[11px] text-sky-200/70 mb-3">اطبع هذا الكود وألصقه على سلة الشوكولاتة (يفتح لحاتم مجمداً بالكامل)</p>
+
+        <div id="qrcodeContainer" class="bg-white p-3 rounded-2xl inline-flex items-center justify-center shadow-lg mb-3"></div>
+
+        <div class="flex gap-2">
+          <button id="downloadQrBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">
+            ⬇️ تحميل صورة الـ QR
+          </button>
+          <button id="copyLinkBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-bold transition">
+            🔗 نسخ الرابط
+          </button>
+        </div>
+        <p id="copyFeedback" class="text-[11px] text-emerald-400 font-bold mt-2 hidden">تم نسخ رابط المفاجأة بنجاح!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE REALTIME ENGINE & ANTI-SPOILER SECURITY                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. STRICT ANTI-SPOILER STATE (Zero gift info exists in guest memory!)
+    // -----------------------------------------------------------------------
+    const ADMIN_PIN = "2026";
+    let currentMelt = 0;
+    let customHintOverride = "";
+    let soundEnabled = true;
+    let secretTapCounter = 0;
+    let secretTapTimer = null;
+    let hasCelebrated100 = false;
+    let isAdminAuthenticated = false;
+
+    // Ambiguous, mysterious hints with ZERO clues about sports or clothing
+    const CRYPTIC_HINTS = {
+      deepFreeze: [
+        "«شيء ينتظر اللحظة المناسبة.. لا يمكن معرفة ما بداخله قبل أن يذوب الجليد!»",
+        "«الصقيع سميك جداً اليوم.. ارجع تفحّصه في وقت لاحق ❄️»",
+        "«بعض الأشياء الجميلة تحتاج وقتاً حتى تكتمل وتصل إلى مكانها الصحيح...»",
+        "«الجليد يحفظ السر بإحكام.. لا يوجد مؤقت، فقط ترقّب!»",
+        "«حاولت كسره؟ ما زال متجمداً بالكامل.. الصبر مفتاح المفاجأة!»"
+      ],
+      cracking: [
+        "«بدأت التشققات تظهر في عمق الجليد.. لكن السر ما زال مخفياً!»",
+        "«الدفء يقترب ببطء.. هناك طاقة غامضة تتشكل بالداخل 🧊»",
+        "«سمعت صوت تصدّع الجليد؟ شيء ما يقترب منك يوماً بعد يوم!»",
+        "«الجليد لم يعد صلباً كما كان.. تفحّصه لاحقاً لترى التغيير!»"
+      ],
+      melting: [
+        "«ما بداخل الجليد لا يُكشف إلا في وقته.. لكن الذوبان بدأ فعلاً!»",
+        "«التشققات تتسع في كل مكان.. اقترب موعد انكشاف الحقيقة ✨»",
+        "«الأجواء تدفأ تدريجياً.. ترقّب اللحظة التي ينهار فيها الجليد بالكامل!»",
+        "«السر على وشك التحرر من الصقيع.. خليك جاهز!»"
+      ],
+      almostThere: [
+        "«لحظات أخيرة تفصلنا عن ذوبان الجليد بالكامل! 🔥»",
+        "«الصقيع في أضعف حالاته الآن.. المفاجأة باتت قريبة جداً!»"
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. WEB AUDIO API (Ice Cracks & Celebration Fanfare)
+    // -----------------------------------------------------------------------
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playIceTapSound(meltPercent) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const baseFreq = meltPercent < 50 ? 1450 + Math.random() * 550 : 950 + Math.random() * 400;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.4, now + 0.14);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+
+        const bufferSize = audioCtx.sampleRate * 0.06;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = meltPercent > 60 ? 1800 : 3200;
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.22, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        whiteNoise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        whiteNoise.start(now);
+      } catch (e) {}
+    }
+
+    function playRevealFanfare() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const now = audioCtx.currentTime + idx * 0.11;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. SNOW & ICE SHARD PARTICLE ENGINE
+    // -----------------------------------------------------------------------
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let snowflakes = [];
+    let fxParticles = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    for (let i = 0; i < 65; i++) {
+      snowflakes.push({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.8 + 0.8,
+        speedY: Math.random() * 0.85 + 0.25,
+        speedX: (Math.random() - 0.5) * 0.4,
+        opacity: Math.random() * 0.65 + 0.2
+      });
+    }
+
+    function spawnIceTouchParticles(x, y, isCelebration = false) {
+      const count = isCelebration ? 80 : 16;
+      const colors = isCelebration
+        ? ['#fbbf24', '#38bdf8', '#f43f5e', '#ffffff', '#34d399']
+        : ['#ffffff', '#bae6fd', '#38bdf8', '#7dd3fc'];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = isCelebration ? (Math.random() * 8.5 + 3) : (Math.random() * 4.5 + 1.5);
+        fxParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (isCelebration ? 3 : 1),
+          size: isCelebration ? (Math.random() * 6 + 3) : (Math.random() * 4.5 + 2),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: isCelebration ? (Math.random() * 0.015 + 0.008) : (Math.random() * 0.03 + 0.02),
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          isShard: !isCelebration
+        });
+      }
+    }
+
+    function animateParticles() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      const snowDensityFactor = currentMelt >= 100 ? 0.3 : 1;
+      snowflakes.forEach(flake => {
+        flake.y += flake.speedY;
+        flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.2;
+        if (flake.y > snowCanvas.height) {
+          flake.y = -5;
+          flake.x = Math.random() * snowCanvas.width;
+        }
+        if (flake.x > snowCanvas.width) flake.x = 0;
+        if (flake.x < 0) flake.x = snowCanvas.width;
+
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(224, 242, 254, ${flake.opacity * snowDensityFactor})`;
+        snowCtx.fill();
+      });
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.alpha -= p.decay;
+        p.rotation += p.rotSpeed;
+
+        if (p.alpha <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate((p.rotation * Math.PI) / 180);
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+
+        if (p.isShard) {
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -p.size);
+          fxCtx.lineTo(p.size * 0.7, 0);
+          fxCtx.lineTo(0, p.size);
+          fxCtx.lineTo(-p.size * 0.7, 0);
+          fxCtx.closePath();
+          fxCtx.fill();
+        } else {
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        }
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // -----------------------------------------------------------------------
+    // 4. DOM RENDERER (Zero Gift DOM Elements Exist Until meltPercent >= 100)
+    // -----------------------------------------------------------------------
+    const bootIceCurtain = document.getElementById('bootIceCurtain');
+    const dynamicRevealContainer = document.getElementById('dynamicRevealContainer');
+    const iceOverlay = document.getElementById('iceOverlay');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const frostPhaseTag = document.getElementById('frostPhaseTag');
+    const thermalMoodLabel = document.getElementById('thermalMoodLabel');
+    const thermalProgressBar = document.getElementById('thermalProgressBar');
+    const mysteryHintText = document.getElementById('mysteryHintText');
+    const frostVignette = document.getElementById('frostVignette');
+    const mysterySymbol = document.getElementById('mysterySymbol');
+
+    const crackStage1 = document.getElementById('crackStage1');
+    const crackStage2 = document.getElementById('crackStage2');
+    const crackStage3 = document.getElementById('crackStage3');
+
+    function getRandomCrypticHint(melt) {
+      let pool = CRYPTIC_HINTS.deepFreeze;
+      if (melt >= 80) pool = CRYPTIC_HINTS.almostThere;
+      else if (melt >= 45) pool = CRYPTIC_HINTS.melting;
+      else if (melt >= 15) pool = CRYPTIC_HINTS.cracking;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    // Dynamically builds the reveal DOM ONLY when server confirms 100% melt
+    function injectRevealDom(revealData) {
+      const safeTitle = escapeHtml(revealData?.title || "مفاجأتك وصلت يا حاتم! 🎉");
+      const safeMessage = escapeHtml(revealData?.message || "كل عام وأنت بألف خير! هديتك الحقيقية أصبحت جاهزة للتسليم 🔥");
+      const imgSrc = revealData?.imageUrl || "";
+
+      dynamicRevealContainer.innerHTML = `
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.28)_0%,rgba(56,189,248,0.18)_55%,transparent_100%)] pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col items-center justify-center w-full h-full">
+          ${imgSrc ? `
+            <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden border-2 border-amber-300/60 shadow-[0_15px_35px_rgba(0,0,0,0.85)] bg-slate-900 mb-3 flex items-center justify-center">
+              <img src="${escapeHtml(imgSrc)}" alt="هدية حاتم" class="w-full h-full object-cover" />
+            </div>
+          ` : `
+            <div class="w-24 h-24 rounded-3xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-5xl shadow-xl mb-4 animate-bounce">
+              🎁
+            </div>
+          `}
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-extrabold mb-1.5">
+            🎉 ذاب الجليد بالكامل! 🎉
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">
+            ${safeTitle}
+          </h2>
+          <p class="text-sky-100/90 text-xs sm:text-sm mt-1 font-tajawal max-w-xs">
+            ${safeMessage}
+          </p>
+        </div>
+      `;
+    }
+
+    // Wipes reveal DOM completely if frozen (< 100%)
+    function purgeRevealDom() {
+      dynamicRevealContainer.innerHTML = '';
+    }
+
+    async function renderMeltState(melt, forceNewHint = false) {
+      currentMelt = Math.max(0, Math.min(100, Number(melt) || 0));
+
+      const adminSlider = document.getElementById('meltSlider');
+      const adminValue = document.getElementById('adminMeltValue');
+      if (adminSlider && currentMelt < 100) adminSlider.value = currentMelt;
+      if (adminValue) adminValue.textContent = `${currentMelt}%`;
+
+      if (currentMelt >= 100) {
+        // Fetch the secret reveal document ONLY NOW!
+        const revealPayload = await fetchSecretRevealDoc();
+        injectRevealDom(revealPayload);
+
+        iceOverlay.style.opacity = '0';
+        iceOverlay.style.pointerEvents = 'none';
+        frostVignette.style.opacity = '0.15';
+
+        statusText.textContent = 'حالة التجمد: ذابت بالكامل!';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        frostPhaseTag.textContent = 'تم الكشف 🎉';
+        frostPhaseTag.className = 'px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-bold';
+        thermalMoodLabel.textContent = 'الحالة: انكشف السر 🔥';
+        thermalProgressBar.style.width = '100%';
+        mysteryHintText.textContent = `«${revealPayload?.message || 'ذاب الجليد بالكامل! كل عام وأنت بألف خير يا حاتم 🎉'}»`;
+
+        if (!hasCelebrated100) {
+          hasCelebrated100 = true;
+          playRevealFanfare();
+          const rect = document.getElementById('iceChamber').getBoundingClientRect();
+          spawnIceTouchParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+        }
+      } else {
+        // STRICT ANTI-SPOILER: Ensure zero reveal nodes exist in DOM!
+        purgeRevealDom();
+        hasCelebrated100 = false;
+
+        // Keep ice 100% opaque (opacity = 1) at all values < 100
+        iceOverlay.style.opacity = '1';
+        iceOverlay.style.pointerEvents = 'auto';
+        frostVignette.style.opacity = '1';
+
+        crackStage1.style.opacity = currentMelt >= 15 ? '1' : '0';
+        crackStage2.style.opacity = currentMelt >= 45 ? '1' : '0';
+        crackStage3.style.opacity = currentMelt >= 75 ? '1' : '0';
+
+        const visualBarWidth = Math.max(6, currentMelt);
+        thermalProgressBar.style.width = `${visualBarWidth}%`;
+
+        if (currentMelt < 20) {
+          statusText.textContent = 'حالة التجمد: صقيع قطبي';
+          frostPhaseTag.textContent = 'طبقة صلبة جداً';
+          thermalMoodLabel.textContent = 'الحالة: صقيع عميق ❄️';
+          mysterySymbol.textContent = '؟';
+        } else if (currentMelt < 50) {
+          statusText.textContent = 'حالة التجمد: تشقق داخلي';
+          frostPhaseTag.textContent = 'الجليد يتصدّع';
+          thermalMoodLabel.textContent = 'الحالة: برودة تتراجع 🧊';
+          mysterySymbol.textContent = '؟؟';
+        } else if (currentMelt < 80) {
+          statusText.textContent = 'حالة التجمد: ذوبان بطيء';
+          frostPhaseTag.textContent = 'طاقة دافئة بالداخل';
+          thermalMoodLabel.textContent = 'الحالة: الدفء يقترب 💧';
+          mysterySymbol.textContent = '؟؟؟';
+        } else {
+          statusText.textContent = 'حالة التجمد: لحظات أخيرة!';
+          frostPhaseTag.textContent = 'على وشك الانهيار 🔥';
+          thermalMoodLabel.textContent = 'الحالة: قريب جداً ✨';
+          mysterySymbol.textContent = '✨';
+        }
+
+        if (customHintOverride && customHintOverride.trim().length > 0) {
+          mysteryHintText.textContent = `«${customHintOverride.trim()}»`;
+        } else if (forceNewHint) {
+          mysteryHintText.textContent = getRandomCrypticHint(currentMelt);
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. INTERACTIVE TOUCH / HAPTIC / SOUND HANDLERS
+    // -----------------------------------------------------------------------
+    const iceChamber = document.getElementById('iceChamber');
+    iceChamber.addEventListener('click', (e) => {
+      playIceTapSound(currentMelt);
+      if (navigator.vibrate) navigator.vibrate(18);
+
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth / 2;
+      const clientY = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight / 2;
+      spawnIceTouchParticles(clientX, clientY, currentMelt >= 100);
+
+      if (!customHintOverride && currentMelt < 100) {
+        mysteryHintText.style.opacity = '0.3';
+        setTimeout(() => {
+          mysteryHintText.textContent = getRandomCrypticHint(currentMelt);
+          mysteryHintText.style.opacity = '1';
+        }, 150);
+      }
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'الصوت مفعّل' : 'الصوت مكتوم';
+      if (soundEnabled) playIceTapSound(40);
+    });
+
+    // -----------------------------------------------------------------------
+    // 6. FIRESTORE CLOUD SYNC (Separated Public Ice State & Secret Reveal Doc)
+    // -----------------------------------------------------------------------
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let publicStateDocRef = null;
+    let secretRevealDocRef = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hatem-frozen-gift-2026';
+
+    async function fetchSecretRevealDoc() {
+      if (!db || !currentUser || !secretRevealDocRef) return null;
+      try {
+        const snap = await getDoc(secretRevealDocRef);
+        if (snap.exists()) return snap.data();
+      } catch (e) {
+        console.error("Secret doc fetch error:", e);
+      }
+      return null;
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          document.getElementById('cloudSyncStatus').textContent = '● وضع المعاينة المحلية';
+          await renderMeltState(0, true);
+          bootIceCurtain.classList.add('loaded');
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+
+          // Public state doc: ONLY stores meltPercent & cryptic hint (NO gift details!)
+          publicStateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'giftState', 'hatem_2026_status');
+          // Separate secret reveal doc: ONLY fetched when meltPercent >= 100 or inside Admin PIN dashboard
+          secretRevealDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'giftSecret', 'hatem_2026_reveal');
+
+          onSnapshot(
+            publicStateDocRef,
+            async (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                customHintOverride = data.customHint || "";
+                const adminHintInput = document.getElementById('adminCustomHint');
+                if (adminHintInput && document.activeElement !== adminHintInput) {
+                  adminHintInput.value = customHintOverride;
+                }
+                await renderMeltState(data.meltPercent ?? 0, false);
+              } else {
+                await setDoc(publicStateDocRef, {
+                  meltPercent: 0,
+                  customHint: "",
+                  updatedAt: Date.now()
+                }).catch(() => {});
+                await renderMeltState(0, true);
+              }
+              // Lift the initial solid boot curtain ONLY after state is safely rendered
+              bootIceCurtain.classList.add('loaded');
+            },
+            async (err) => {
+              console.error("Snapshot error:", err);
+              document.getElementById('cloudSyncStatus').textContent = '● تعذر الاتصال بالسحابة';
+              await renderMeltState(0, true);
+              bootIceCurtain.classList.add('loaded');
+            }
+          );
+        });
+      } catch (err) {
+        console.error("Init fallback:", err);
+        await renderMeltState(0, true);
+        bootIceCurtain.classList.add('loaded');
+      }
+    }
+
+    async function updatePublicCloudState(newMelt, newHint = customHintOverride) {
+      await renderMeltState(newMelt, false);
+      if (!db || !currentUser || !publicStateDocRef) return;
+      try {
+        await setDoc(publicStateDocRef, {
+          meltPercent: Number(newMelt),
+          customHint: newHint,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.error("Failed to sync public state:", e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. ADMIN PANEL: IMAGE COMPRESSION, SECRET DRAFT SAVE & QR GENERATOR
+    // -----------------------------------------------------------------------
+    const secretTriggerArea = document.getElementById('secretTriggerArea');
+    const pinModal = document.getElementById('pinModal');
+    const adminModal = document.getElementById('adminModal');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+
+    let draftGiftImageData = "";
+
+    function showAdminFeedback(msg) {
+      const el = document.getElementById('adminSaveFeedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openPinModal() {
+      pinError.classList.add('hidden');
+      pinInput.value = '';
+      pinModal.classList.remove('hidden');
+      pinModal.classList.add('flex');
+      setTimeout(() => pinInput.focus(), 100);
+    }
+
+    async function openAdminDashboard() {
+      isAdminAuthenticated = true;
+      pinModal.classList.add('hidden');
+      pinModal.classList.remove('flex');
+      adminModal.classList.remove('hidden');
+      adminModal.classList.add('flex');
+      generateGuestQrCode();
+
+      // Load existing secret reveal draft (or pre-fill Pedri #8 defaults ONLY inside Admin UI)
+      const existing = await fetchSecretRevealDoc();
+      const titleInput = document.getElementById('revealTitleInput');
+      const msgInput = document.getElementById('revealMessageInput');
+      const urlInput = document.getElementById('giftImageUrlInput');
+
+      titleInput.value = existing?.title || "بلوزة الأسطورة PEDRI #8 وصلت! ⚽🔥";
+      msgInput.value = existing?.message || "كل عام وأنت بألف خير يا حاتم! هديتك الحقيقية جاهزة الآن 🎉";
+
+      if (existing?.imageUrl) {
+        draftGiftImageData = existing.imageUrl;
+        if (!existing.imageUrl.startsWith('data:')) {
+          urlInput.value = existing.imageUrl;
+        }
+        updateAdminImagePreview(existing.imageUrl);
+      }
+    }
+
+    function updateAdminImagePreview(src) {
+      const box = document.getElementById('adminImagePreviewBox');
+      const img = document.getElementById('adminImagePreview');
+      if (src) {
+        img.src = src;
+        box.classList.remove('hidden');
+      } else {
+        img.src = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    // Compress uploaded jersey photo cleanly so it fits comfortably under Firestore 1MB doc limit
+    document.getElementById('giftImageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 720;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          draftGiftImageData = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('giftImageUrlInput').value = '';
+          updateAdminImagePreview(draftGiftImageData);
+          showAdminFeedback("✅ تم تجهيز صورة الهدية للمعاينة!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('giftImageUrlInput').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      draftGiftImageData = val;
+      updateAdminImagePreview(val);
+    });
+
+    document.getElementById('removeGiftImageBtn').addEventListener('click', () => {
+      draftGiftImageData = "";
+      document.getElementById('giftImageUrlInput').value = "";
+      document.getElementById('giftImageFileInput').value = "";
+      updateAdminImagePreview("");
+    });
+
+    async function saveSecretRevealPayload() {
+      if (!db || !currentUser || !secretRevealDocRef) return;
+      const title = document.getElementById('revealTitleInput').value.trim() || "بلوزة الأسطورة PEDRI #8 وصلت! ⚽🔥";
+      const message = document.getElementById('revealMessageInput').value.trim() || "كل عام وأنت بألف خير يا حاتم!";
+      const imageUrl = draftGiftImageData || document.getElementById('giftImageUrlInput').value.trim();
+
+      await setDoc(secretRevealDocRef, {
+        title,
+        message,
+        imageUrl,
+        updatedAt: Date.now()
+      }, { merge: true });
+    }
+
+    document.getElementById('saveSecretDraftBtn').addEventListener('click', async () => {
+      try {
+        await saveSecretRevealPayload();
+        showAdminFeedback("🔒 تم حفظ بيانات الهدية سراً في السحابة!");
+      } catch (e) {
+        showAdminFeedback("⚠️ حدث خطأ أثناء الحفظ، جرب صورة أصغر حجماً.");
+      }
+    });
+
+    // 5 taps on title or ?admin=1
+    secretTriggerArea.addEventListener('click', () => {
+      secretTapCounter++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCounter = 0; }, 1800);
+      if (secretTapCounter >= 5) {
+        secretTapCounter = 0;
+        openPinModal();
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('admin') === '1') {
+      setTimeout(openPinModal, 450);
+    }
+
+    document.getElementById('closePinBtn').addEventListener('click', () => {
+      pinModal.classList.add('hidden');
+      pinModal.classList.remove('flex');
+    });
+
+    document.getElementById('submitPinBtn').addEventListener('click', () => {
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        openAdminDashboard();
+      } else {
+        pinError.classList.remove('hidden');
+        pinInput.value = '';
+      }
+    });
+
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitPinBtn').click();
+    });
+
+    document.getElementById('closeAdminBtn').addEventListener('click', () => {
+      adminModal.classList.add('hidden');
+      adminModal.classList.remove('flex');
+    });
+
+    // Slider & Presets (0% to 99%)
+    const meltSlider = document.getElementById('meltSlider');
+    meltSlider.addEventListener('input', (e) => {
+      document.getElementById('adminMeltValue').textContent = `${e.target.value}%`;
+    });
+    meltSlider.addEventListener('change', (e) => {
+      updatePublicCloudState(Number(e.target.value));
+    });
+
+    document.querySelectorAll('.preset-melt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.getAttribute('data-melt'));
+        updatePublicCloudState(val);
+      });
+    });
+
+    // Full 100% Melt & Reveal
+    document.getElementById('instantMeltBtn').addEventListener('click', async () => {
+      await saveSecretRevealPayload();
+      await updatePublicCloudState(100);
+      showAdminFeedback("🔥 تم إذابة الجليد وكشف الهدية لحاتم!");
+    });
+
+    // Re-freeze back to 0%
+    document.getElementById('refreezeBtn').addEventListener('click', async () => {
+      await updatePublicCloudState(0);
+      showAdminFeedback("❄️ تم إعادة التجميد وإخفاء الهدية بالكامل!");
+    });
+
+    // Custom Cryptic Hint
+    document.getElementById('saveHintBtn').addEventListener('click', () => {
+      const val = document.getElementById('adminCustomHint').value;
+      customHintOverride = val;
+      updatePublicCloudState(currentMelt, val);
+      showAdminFeedback("🔮 تم تحديث التلميح الغامض!");
+    });
+
+    document.getElementById('clearCustomHintBtn').addEventListener('click', () => {
+      customHintOverride = "";
+      document.getElementById('adminCustomHint').value = "";
+      updatePublicCloudState(currentMelt, "");
+      renderMeltState(currentMelt, true);
+    });
+
+    // QR Code Generator
+    function getCleanGuestUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      return url.toString();
+    }
+
+    function generateGuestQrCode() {
+      const container = document.getElementById('qrcodeContainer');
+      container.innerHTML = '';
+      new QRCode(container, {
+        text: getCleanGuestUrl(),
+        width: 165,
+        height: 165,
+        colorDark: "#020813",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    document.getElementById('downloadQrBtn').addEventListener('click', () => {
+      const img = document.querySelector('#qrcodeContainer img');
+      const canvas = document.querySelector('#qrcodeContainer canvas');
+      const dataUrl = img && img.src ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+      if (!dataUrl) return;
+
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'Hatem-Frozen-Gift-QR.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const tempInput = document.createElement('input');
+      tempInput.value = getCleanGuestUrl();
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const fb = document.getElementById('copyFeedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 2500);
+    });
+
+    // Boot
+    initCloudSync();
+  </script>
+</body>
+</html>
