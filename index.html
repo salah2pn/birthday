@@ -1240,20 +1240,37 @@
     // Use the environment's authorized __app_id so Firestore security rules permit public read/write
     const RUNTIME_APP_ID = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'default-app-id';
 
+    // Direct Firebase configuration for standalone hosting (Netlify / Vercel / GitHub Pages)
+    const STANDALONE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDP67OTUFEZ98sPVjLHDQ5uVP6DoMSSj0c",
+      authDomain: "hatem-gift.firebaseapp.com",
+      projectId: "hatem-gift",
+      storageBucket: "hatem-gift.firebasestorage.app",
+      messagingSenderId: "707251772363",
+      appId: "1:707251772363:web:c7a174b40f42ce9378344e"
+    };
+
     async function fetchSecretRevealDoc() {
-      if (db && currentUser && secretRevealDocRef) {
-        try {
-          const snap = await getDoc(secretRevealDocRef);
-          if (snap.exists()) return snap.data();
-        } catch (e) {}
-      }
       try {
-        const local = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
-        if (local.reveal) return local.reveal;
+        if (db && currentUser && secretRevealDocRef) {
+          const snap = await getDoc(secretRevealDocRef);
+          if (snap.exists()) {
+            return snap.data();
+          }
+        }
       } catch (e) {}
+
+      try {
+        const localRaw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (localRaw) {
+          const parsed = JSON.parse(localRaw);
+          if (parsed.secretReveal) return parsed.secretReveal;
+        }
+      } catch (e) {}
+
       return {
-        title: "مبروك يا حاتم! هديتك الحقيقية وصلت! 🎉🔥",
-        message: "كل عام وأنت بألف خير يا حاتم! هديتك أصبحت جاهزة الآن 🎉",
+        title: "مفاجأتك وصلت يا حاتم! 🎉",
+        message: "كل عام وأنت بألف خير! هديتك الحقيقية أصبحت جاهزة الآن 🔥",
         imageUrl: ""
       };
     }
@@ -1261,18 +1278,7 @@
     async function initCloudSync() {
       const cloudStatusEl = document.getElementById('cloudSyncStatus');
       try {
-        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
-        if (!rawConfig) {
-          cloudStatusEl.textContent = '⚠️ وضع المعاينة المحلية (بدون سحابة)';
-          cloudStatusEl.className = 'text-[11px] text-amber-300 font-semibold';
-          const local = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
-          customHintOverride = local.customHint || "";
-          updateSmashCounterDisplays(local.smashCount ?? 0);
-          await renderMeltState(local.meltPercent ?? 0, true);
-          bootIceCurtain.classList.add('loaded');
-          return;
-        }
-
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : STANDALONE_FIREBASE_CONFIG;
         const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
@@ -1285,154 +1291,210 @@
         }
         currentUser = auth.currentUser;
 
-        cloudStatusEl.textContent = '● متصل أونلاين ومزامن لجميع الأجهزة';
-        cloudStatusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+        sharedStateDocRef = doc(db, 'artifacts', RUNTIME_APP_ID, 'public', 'data', 'hatem_frozen_gift', 'shared_gift_state');
+        secretRevealDocRef = doc(db, 'artifacts', RUNTIME_APP_ID, 'public', 'data', 'hatem_frozen_gift', 'secret_reveal_payload');
 
-        // Strict authorized path: /artifacts/{appId}/public/data/{collectionName}/{docId}
-        sharedStateDocRef = doc(db, 'artifacts', RUNTIME_APP_ID, 'public', 'data', 'gift_state', 'shared_gift_state');
-        secretRevealDocRef = doc(db, 'artifacts', RUNTIME_APP_ID, 'public', 'data', 'gift_state', 'shared_gift_reveal');
+        if (cloudStatusEl) {
+          cloudStatusEl.textContent = '🟢 متصل أونلاين (مزامنة فورية لكل الأجهزة)';
+          cloudStatusEl.className = 'text-[11px] text-emerald-400 font-bold';
+        }
 
-        // Real-time listener across all phones & browsers
-        onSnapshot(
-          sharedStateDocRef,
-          async (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              customHintOverride = data.customHint || "";
-              updateSmashCounterDisplays(data.smashCount ?? 0);
-
-              const adminHintInput = document.getElementById('adminCustomHint');
-              if (adminHintInput && document.activeElement !== adminHintInput) {
-                adminHintInput.value = customHintOverride;
-              }
-              await renderMeltState(data.meltPercent ?? 0, false);
-            } else {
-              await setDoc(sharedStateDocRef, {
-                meltPercent: 0,
-                customHint: "",
-                smashCount: 0,
-                updatedAt: Date.now()
-              });
-              await renderMeltState(0, true);
+        // Real-time listener across all devices
+        onSnapshot(sharedStateDocRef, (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            customHintOverride = data.customHint || "";
+            if (typeof data.smashCount === 'number') {
+              updateSmashCounterDisplays(data.smashCount);
             }
-            bootIceCurtain.classList.add('loaded');
-          },
-          async (err) => {
-            console.error("Firestore onSnapshot error:", err);
-            cloudStatusEl.textContent = '⚠️ تعذر المزامنة السحابية';
-            cloudStatusEl.className = 'text-[11px] text-rose-400 font-semibold';
-            await renderMeltState(0, true);
-            bootIceCurtain.classList.add('loaded');
+            const adminHintInput = document.getElementById('adminCustomHint');
+            if (adminHintInput && document.activeElement !== adminHintInput) {
+              adminHintInput.value = customHintOverride;
+            }
+            renderMeltState(data.meltPercent ?? 0, false);
+          } else {
+            renderMeltState(0, true);
           }
-        );
+          bootIceCurtain.classList.add('loaded');
+        }, (err) => {
+          if (cloudStatusEl) {
+            cloudStatusEl.textContent = '⚠️ خطأ مزامنة: ' + (err?.message || 'تحقق من صلاحيات Firestore');
+            cloudStatusEl.className = 'text-[11px] text-rose-400 font-bold';
+          }
+          loadLocalFallback();
+        });
+
       } catch (err) {
-        console.error("Cloud init error:", err);
-        await renderMeltState(0, true);
-        bootIceCurtain.classList.add('loaded');
+        if (cloudStatusEl) {
+          cloudStatusEl.textContent = '⚠️ وضع محلي مؤقت (' + (err?.message || 'فشل الاتصال') + ')';
+          cloudStatusEl.className = 'text-[11px] text-amber-400 font-semibold';
+        }
+        loadLocalFallback();
       }
     }
 
-    async function updatePublicCloudState(newMelt, newHint = customHintOverride) {
-      const cleanMelt = Math.max(0, Math.min(100, Number(newMelt) || 0));
-      await renderMeltState(cleanMelt, false);
+    function loadLocalFallback() {
+      try {
+        const saved = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          customHintOverride = parsed.customHint || "";
+          if (typeof parsed.smashCount === 'number') {
+            updateSmashCounterDisplays(parsed.smashCount);
+          }
+          renderMeltState(parsed.meltPercent ?? 0, false);
+        } else {
+          renderMeltState(0, true);
+        }
+      } catch (e) {
+        renderMeltState(0, true);
+      }
+      bootIceCurtain.classList.add('loaded');
+    }
+
+    async function savePublicState(meltValue, hintValue) {
+      const cleanMelt = Math.max(0, Math.min(100, Number(meltValue) || 0));
+      const cleanHint = (hintValue !== undefined ? hintValue : customHintOverride).trim();
 
       try {
-        const local = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
-        local.meltPercent = cleanMelt;
-        local.customHint = newHint;
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(local));
+        const existing = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
+          ...existing,
+          meltPercent: cleanMelt,
+          customHint: cleanHint,
+          updatedAt: Date.now()
+        }));
       } catch (e) {}
 
-      if (!db || !currentUser || !sharedStateDocRef) return;
-      try {
+      if (db && currentUser && sharedStateDocRef) {
         await setDoc(sharedStateDocRef, {
           meltPercent: cleanMelt,
-          customHint: newHint,
+          customHint: cleanHint,
           updatedAt: Date.now()
         }, { merge: true });
-      } catch (e) {
-        console.error("Failed to save public state online:", e);
-        showAdminFeedback("⚠️ تعذر الحفظ أونلاين، تأكد من الاتصال بالإنترنت.");
+      } else {
+        customHintOverride = cleanHint;
+        await renderMeltState(cleanMelt, false);
+      }
+    }
+
+    async function saveSecretRevealPayload(payload) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
+          ...existing,
+          secretReveal: payload
+        }));
+      } catch (e) {}
+
+      if (db && currentUser && secretRevealDocRef) {
+        await setDoc(secretRevealDocRef, {
+          ...payload,
+          updatedAt: Date.now()
+        }, { merge: true });
       }
     }
 
     // -----------------------------------------------------------------------
-    // 7. ADMIN PANEL: SMASH RESET, IMAGE UPLOAD, PREVIEW & QR GENERATOR
+    // 7. SECRET ADMIN CONTROLS, IMAGE COMPRESSION & QR GENERATOR
     // -----------------------------------------------------------------------
     const secretTriggerArea = document.getElementById('secretTriggerArea');
     const pinModal = document.getElementById('pinModal');
-    const adminModal = document.getElementById('adminModal');
     const pinInput = document.getElementById('pinInput');
     const pinError = document.getElementById('pinError');
+    const adminModal = document.getElementById('adminModal');
+    const adminSaveFeedback = document.getElementById('adminSaveFeedback');
 
-    let draftGiftImageData = "";
+    let uploadedImageDataUrl = "";
 
-    function showAdminFeedback(msg) {
-      const el = document.getElementById('adminSaveFeedback');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3200);
+    function showAdminFeedback(msg, isError = false) {
+      adminSaveFeedback.textContent = msg;
+      adminSaveFeedback.className = `text-center text-[11px] font-bold mt-2 ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+      adminSaveFeedback.classList.remove('hidden');
+      setTimeout(() => adminSaveFeedback.classList.add('hidden'), 3500);
     }
 
+    secretTriggerArea.addEventListener('click', () => {
+      secretTapCounter++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCounter = 0; }, 1600);
+
+      if (secretTapCounter >= 5) {
+        secretTapCounter = 0;
+        openPinModal();
+      }
+    });
+
     function openPinModal() {
-      pinError.classList.add('hidden');
       pinInput.value = '';
+      pinError.classList.add('hidden');
       pinModal.classList.remove('hidden');
       pinModal.classList.add('flex');
       setTimeout(() => pinInput.focus(), 100);
     }
 
-    async function openAdminDashboard() {
+    function closePinModal() {
       pinModal.classList.add('hidden');
       pinModal.classList.remove('flex');
-      adminModal.classList.remove('hidden');
-      adminModal.classList.add('flex');
-      generateGuestQrCode();
-
-      const existing = await fetchSecretRevealDoc();
-      const titleInput = document.getElementById('revealTitleInput');
-      const msgInput = document.getElementById('revealMessageInput');
-      const urlInput = document.getElementById('giftImageUrlInput');
-
-      titleInput.value = existing?.title || "";
-      msgInput.value = existing?.message || "";
-
-      if (existing?.imageUrl) {
-        draftGiftImageData = existing.imageUrl;
-        if (!existing.imageUrl.startsWith('data:')) {
-          urlInput.value = existing.imageUrl;
-        }
-        updateAdminImagePreview(existing.imageUrl);
-      }
     }
 
-    function updateAdminImagePreview(src) {
-      const box = document.getElementById('adminImagePreviewBox');
-      const img = document.getElementById('adminImagePreview');
-      if (src) {
-        img.src = src;
-        box.classList.remove('hidden');
+    document.getElementById('closePinBtn').addEventListener('click', closePinModal);
+
+    async function verifyAdminPin() {
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        closePinModal();
+        await openAdminPanel();
       } else {
-        img.src = '';
-        box.classList.add('hidden');
+        pinError.classList.remove('hidden');
+        pinInput.value = '';
+        pinInput.focus();
       }
     }
 
-    document.getElementById('resetSmashCounterBtn').addEventListener('click', async () => {
-      updateSmashCounterDisplays(0);
-      try {
-        const local = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
-        local.smashCount = 0;
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(local));
-      } catch (e) {}
-
-      if (db && currentUser && sharedStateDocRef) {
-        await setDoc(sharedStateDocRef, { smashCount: 0, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-      }
-      showAdminFeedback("🔄 تم تصفير عدّاد محاولات التكسير أونلاين!");
+    document.getElementById('submitPinBtn').addEventListener('click', verifyAdminPin);
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyAdminPin();
     });
 
-    // Auto-compress uploaded gift photo to fit Firestore cleanly & load fast
+    let qrGenerated = false;
+    async function openAdminPanel() {
+      adminModal.classList.remove('hidden');
+      adminModal.classList.add('flex');
+
+      const secretData = await fetchSecretRevealDoc();
+      document.getElementById('revealTitleInput').value = secretData.title || "مفاجأتك وصلت يا حاتم! 🎉";
+      document.getElementById('revealMessageInput').value = secretData.message || "كل عام وأنت بألف خير! هديتك الحقيقية أصبحت جاهزة الآن 🔥";
+
+      if (secretData.imageUrl) {
+        uploadedImageDataUrl = secretData.imageUrl;
+        document.getElementById('adminImagePreview').src = uploadedImageDataUrl;
+        document.getElementById('adminImagePreviewBox').classList.remove('hidden');
+      }
+
+      if (!qrGenerated) {
+        const qrContainer = document.getElementById('qrcodeContainer');
+        qrContainer.innerHTML = '';
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('admin');
+
+        new QRCode(qrContainer, {
+          text: cleanUrl.toString(),
+          width: 170,
+          height: 170,
+          colorDark: "#020813",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrGenerated = true;
+      }
+    }
+
+    document.getElementById('closeAdminBtn').addEventListener('click', () => {
+      adminModal.classList.add('hidden');
+      adminModal.classList.remove('flex');
+    });
+
+    // Compress uploaded image safely so it fits cleanly inside Firestore document
     document.getElementById('giftImageFileInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1442,7 +1504,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_DIM = 680;
+          const MAX_DIM = 720;
           let width = img.width;
           let height = img.height;
 
@@ -1459,10 +1521,11 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          draftGiftImageData = canvas.toDataURL('image/jpeg', 0.75);
+          uploadedImageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('adminImagePreview').src = uploadedImageDataUrl;
+          document.getElementById('adminImagePreviewBox').classList.remove('hidden');
           document.getElementById('giftImageUrlInput').value = '';
-          updateAdminImagePreview(draftGiftImageData);
-          showAdminFeedback("✅ تم ضغط وتجهيز صورة الهدية!");
+          showAdminFeedback('تم تجهيز الصورة! اضغط حفظ سراً أو كشف الهدية الآن.');
         };
         img.src = ev.target.result;
       };
@@ -1470,54 +1533,44 @@
     });
 
     document.getElementById('giftImageUrlInput').addEventListener('input', (e) => {
-      const val = e.target.value.trim();
-      draftGiftImageData = val;
-      updateAdminImagePreview(val);
-    });
-
-    document.getElementById('removeGiftImageBtn').addEventListener('click', () => {
-      draftGiftImageData = "";
-      document.getElementById('giftImageUrlInput').value = "";
-      document.getElementById('giftImageFileInput').value = "";
-      updateAdminImagePreview("");
-    });
-
-    function getCurrentDraftRevealObject() {
-      return {
-        title: document.getElementById('revealTitleInput').value.trim() || "مبروك يا حاتم! هديتك الحقيقية وصلت! 🎉🔥",
-        message: document.getElementById('revealMessageInput').value.trim() || "كل عام وأنت بألف خير يا حاتم! هديتك أصبحت جاهزة الآن 🎉",
-        imageUrl: draftGiftImageData || document.getElementById('giftImageUrlInput').value.trim(),
-        updatedAt: Date.now()
-      };
-    }
-
-    async function saveSecretRevealPayload() {
-      const payload = getCurrentDraftRevealObject();
-
-      try {
-        const local = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
-        local.reveal = payload;
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(local));
-      } catch (e) {}
-
-      if (!db || !currentUser || !secretRevealDocRef) return;
-      await setDoc(secretRevealDocRef, payload, { merge: true });
-    }
-
-    document.getElementById('saveSecretDraftBtn').addEventListener('click', async () => {
-      try {
-        await saveSecretRevealPayload();
-        showAdminFeedback("🔒 تم حفظ بيانات الهدية سراً أونلاين!");
-      } catch (e) {
-        showAdminFeedback("⚠️ حدث خطأ أثناء الحفظ، جرب صورة أصغر حجماً.");
+      const urlVal = e.target.value.trim();
+      if (urlVal) {
+        uploadedImageDataUrl = urlVal;
+        document.getElementById('adminImagePreview').src = urlVal;
+        document.getElementById('adminImagePreviewBox').classList.remove('hidden');
       }
     });
 
-    // Admin-Only Private Reveal Preview Modal
+    document.getElementById('removeGiftImageBtn').addEventListener('click', () => {
+      uploadedImageDataUrl = '';
+      document.getElementById('giftImageFileInput').value = '';
+      document.getElementById('giftImageUrlInput').value = '';
+      document.getElementById('adminImagePreviewBox').classList.add('hidden');
+    });
+
+    function getCurrentAdminPayload() {
+      return {
+        title: document.getElementById('revealTitleInput').value.trim() || "مفاجأتك وصلت يا حاتم! 🎉",
+        message: document.getElementById('revealMessageInput').value.trim() || "كل عام وأنت بألف خير! هديتك الحقيقية أصبحت جاهزة الآن 🔥",
+        imageUrl: uploadedImageDataUrl || document.getElementById('giftImageUrlInput').value.trim() || ""
+      };
+    }
+
+    // Save Secret Draft Online (Stays hidden until 100%)
+    document.getElementById('saveSecretDraftBtn').addEventListener('click', async () => {
+      try {
+        await saveSecretRevealPayload(getCurrentAdminPayload());
+        showAdminFeedback('تم حفظ بيانات الهدية سراً أونلاين (لا تزال مخفية عن حاتم) ✅');
+      } catch (e) {
+        showAdminFeedback('حدث خطأ أثناء الحفظ: ' + e.message, true);
+      }
+    });
+
+    // Private Admin Preview Modal
     const adminPreviewModal = document.getElementById('adminPreviewModal');
     document.getElementById('previewAdminRevealBtn').addEventListener('click', () => {
-      const draft = getCurrentDraftRevealObject();
-      document.getElementById('adminPreviewCardContent').innerHTML = buildRevealHtml(draft, true);
+      const payload = getCurrentAdminPayload();
+      document.getElementById('adminPreviewCardContent').innerHTML = buildRevealHtml(payload, true);
       adminPreviewModal.classList.remove('hidden');
       adminPreviewModal.classList.add('flex');
     });
@@ -1527,130 +1580,89 @@
       adminPreviewModal.classList.remove('flex');
     });
 
-    // 5 taps on title or ?admin=1
-    secretTriggerArea.addEventListener('click', () => {
-      secretTapCounter++;
-      clearTimeout(secretTapTimer);
-      secretTapTimer = setTimeout(() => { secretTapCounter = 0; }, 1800);
-      if (secretTapCounter >= 5) {
-        secretTapCounter = 0;
-        openPinModal();
-      }
-    });
-
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('admin') === '1') {
-      setTimeout(openPinModal, 450);
-    }
-
-    document.getElementById('closePinBtn').addEventListener('click', () => {
-      pinModal.classList.add('hidden');
-      pinModal.classList.remove('flex');
-    });
-
-    document.getElementById('submitPinBtn').addEventListener('click', () => {
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        openAdminDashboard();
-      } else {
-        pinError.classList.remove('hidden');
-        pinInput.value = '';
-      }
-    });
-
-    pinInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('submitPinBtn').click();
-    });
-
-    document.getElementById('closeAdminBtn').addEventListener('click', () => {
-      adminModal.classList.add('hidden');
-      adminModal.classList.remove('flex');
-    });
-
-    // Slider & Presets (0% to 100%)
+    // Melt Slider & Presets
     const meltSlider = document.getElementById('meltSlider');
-    meltSlider.addEventListener('input', (e) => {
-      document.getElementById('adminMeltValue').textContent = `${e.target.value}%`;
-    });
-    meltSlider.addEventListener('change', async (e) => {
-      const val = Number(e.target.value);
-      if (val >= 100) await saveSecretRevealPayload();
-      await updatePublicCloudState(val);
-      showAdminFeedback(`☁️ تم تحديث وحفظ نسبة الجليد (${val}%) أونلاين!`);
-    });
+    const adminMeltValue = document.getElementById('adminMeltValue');
 
-    document.getElementById('saveMeltOnlineBtn').addEventListener('click', async () => {
-      const val = Number(meltSlider.value);
-      if (val >= 100) await saveSecretRevealPayload();
-      await updatePublicCloudState(val);
-      showAdminFeedback(`✅ تم تثبيت نسبة الجليد (${val}%) أونلاين بنجاح!`);
+    meltSlider.addEventListener('input', (e) => {
+      adminMeltValue.textContent = `${e.target.value}%`;
     });
 
     document.querySelectorAll('.preset-melt-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
         const val = Number(btn.getAttribute('data-melt'));
         meltSlider.value = val;
-        document.getElementById('adminMeltValue').textContent = `${val}%`;
-        await updatePublicCloudState(val);
-        showAdminFeedback(`☁️ تم حفظ نسبة ${val}% أونلاين!`);
+        adminMeltValue.textContent = `${val}%`;
+        await savePublicState(val, customHintOverride);
+        showAdminFeedback(`تم تحديث نسبة الذوبان أونلاين إلى ${val}% ❄️`);
       });
     });
 
-    // Full 100% Melt & Reveal
-    document.getElementById('instantMeltBtn').addEventListener('click', async () => {
-      await saveSecretRevealPayload();
-      await updatePublicCloudState(100);
-      showAdminFeedback("🔥 تم إذابة الجليد وكشف الهدية لحاتم أونلاين!");
+    document.getElementById('saveMeltOnlineBtn').addEventListener('click', async () => {
+      const val = Number(meltSlider.value);
+      await savePublicState(val, customHintOverride);
+      showAdminFeedback(`تم حفظ النسبة (${val}%) أونلاين بنجاح! ☁️`);
     });
 
-    // Re-freeze back to 0% and wipe reveal data from secret doc
-    document.getElementById('refreezeBtn').addEventListener('click', async () => {
-      if (db && currentUser && secretRevealDocRef) {
-        await setDoc(secretRevealDocRef, { title: "", message: "", imageUrl: "", updatedAt: Date.now() }).catch(() => {});
-      }
-      await updatePublicCloudState(0);
-      showAdminFeedback("❄️ تم إعادة التجميد (0%) وإخفاء الهدية أونلاين!");
-    });
-
-    // Custom Cryptic Hint
+    // Custom Hint Save & Clear
     document.getElementById('saveHintBtn').addEventListener('click', async () => {
-      const val = document.getElementById('adminCustomHint').value;
-      customHintOverride = val;
-      await updatePublicCloudState(currentMelt, val);
-      showAdminFeedback("🔮 تم حفظ التلميح المخصص أونلاين!");
+      const hintVal = document.getElementById('adminCustomHint').value.trim();
+      customHintOverride = hintVal;
+      await savePublicState(currentMelt, hintVal);
+      showAdminFeedback('تم إرسال التلميح المخصص لشاشة حاتم! 💬');
     });
 
     document.getElementById('clearCustomHintBtn').addEventListener('click', async () => {
-      customHintOverride = "";
-      document.getElementById('adminCustomHint').value = "";
-      await updatePublicCloudState(currentMelt, "");
-      await renderMeltState(currentMelt, true);
-      showAdminFeedback("🔄 تم العودة للقفشات العشوائية!");
+      document.getElementById('adminCustomHint').value = '';
+      customHintOverride = '';
+      await savePublicState(currentMelt, '');
+      showAdminFeedback('تمت العودة للقفشات التلقائية 🔄');
     });
 
-    // QR Code Generator
-    function getCleanGuestUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('admin');
-      return url.toString();
-    }
+    // Reset Live Smash Counter
+    document.getElementById('resetSmashCounterBtn').addEventListener('click', async () => {
+      updateSmashCounterDisplays(0);
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY) || '{}');
+        existing.smashCount = 0;
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(existing));
+      } catch (e) {}
 
-    function generateGuestQrCode() {
-      const container = document.getElementById('qrcodeContainer');
-      container.innerHTML = '';
-      new QRCode(container, {
-        text: getCleanGuestUrl(),
-        width: 165,
-        height: 165,
-        colorDark: "#020813",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
-      });
-    }
+      if (db && currentUser && sharedStateDocRef) {
+        try {
+          await setDoc(sharedStateDocRef, { smashCount: 0 }, { merge: true });
+        } catch (e) {}
+      }
+      showAdminFeedback('تم تصفير عداد محاولات التكسير 🔨');
+    });
 
+    // Instant 100% Melt & Reveal
+    document.getElementById('instantMeltBtn').addEventListener('click', async () => {
+      try {
+        await saveSecretRevealPayload(getCurrentAdminPayload());
+        meltSlider.value = 100;
+        adminMeltValue.textContent = '100%';
+        await savePublicState(100, customHintOverride);
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      } catch (e) {
+        showAdminFeedback('حدث خطأ أثناء الكشف: ' + e.message, true);
+      }
+    });
+
+    // Re-freeze to 0%
+    document.getElementById('refreezeBtn').addEventListener('click', async () => {
+      meltSlider.value = 0;
+      adminMeltValue.textContent = '0%';
+      await savePublicState(0, customHintOverride);
+      showAdminFeedback('تمت إعادة تجميد الهدية بالكامل (0%) 🧊');
+    });
+
+    // Download QR Code as PNG
     document.getElementById('downloadQrBtn').addEventListener('click', () => {
-      const img = document.querySelector('#qrcodeContainer img');
-      const canvas = document.querySelector('#qrcodeContainer canvas');
-      const dataUrl = img && img.src ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+      const qrCanvas = document.querySelector('#qrcodeContainer canvas');
+      const qrImg = document.querySelector('#qrcodeContainer img');
+      const dataUrl = qrCanvas ? qrCanvas.toDataURL('image/png') : (qrImg ? qrImg.src : '');
       if (!dataUrl) return;
 
       const link = document.createElement('a');
@@ -1661,21 +1673,30 @@
       document.body.removeChild(link);
     });
 
+    // Copy Clean Link
     document.getElementById('copyLinkBtn').addEventListener('click', () => {
-      const tempInput = document.createElement('input');
-      tempInput.value = getCleanGuestUrl();
-      document.body.appendChild(tempInput);
-      tempInput.select();
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('admin');
+      const textArea = document.createElement('textarea');
+      textArea.value = cleanUrl.toString();
+      document.body.appendChild(textArea);
+      textArea.select();
       document.execCommand('copy');
-      document.body.removeChild(tempInput);
+      document.body.removeChild(textArea);
 
-      const fb = document.getElementById('copyFeedback');
-      fb.classList.remove('hidden');
-      setTimeout(() => fb.classList.add('hidden'), 2500);
+      const copyFb = document.getElementById('copyFeedback');
+      copyFb.classList.remove('hidden');
+      setTimeout(() => copyFb.classList.add('hidden'), 2500);
     });
 
-    // Boot
-    initCloudSync();
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        openPinModal();
+      }
+      initCloudSync();
+    });
   </script>
 </body>
 </html>
